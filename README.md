@@ -1,6 +1,6 @@
 # Astra
 
-[![CI](https://github.com/KauanDiNubila/astra/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KauanDiNubila/astra/actions/workflows/ci.yml)
+[![CI](https://github.com/Kauan-Di/astra/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kauan-Di/astra/actions/workflows/ci.yml)
 
 App web para organizar estudos e trabalho: sessões de foco (Pomodoro ou manual),
 categorias, cursos com módulos, metas e roadmaps de aprendizado. Tem uma camada
@@ -16,7 +16,7 @@ como tabela.
 
 **🖥️ App para Windows:** [instalar pela Microsoft Store](https://apps.microsoft.com/detail/9NRB7QNCJGSP?hl=pt-br&gl=BR)
 (recomendado: sem avisos do Windows e com atualização automática pela loja). Também há
-o [instalador direto](https://github.com/KauanDiNubila/astra/releases/latest)
+o [instalador direto](https://github.com/Kauan-Di/astra/releases/latest)
 (`Astra-Setup-<versão>.exe`), que não é assinado: na primeira vez o Windows mostra
 "O Windows protegeu seu PC", e é só clicar em **Mais informações** e depois em
 **Executar assim mesmo**. Detalhes em [`desktop/README.md`](desktop/README.md).

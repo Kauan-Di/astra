@@ -324,7 +324,7 @@ function Footer() {
         <span>Astra · feito por Kauan Di Nubila</span>
         <nav className="flex flex-wrap items-center gap-5">
           <a
-            href="https://github.com/KauanDiNubila/astra"
+            href="https://github.com/Kauan-Di/astra"
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1.5 hover:text-foreground"
