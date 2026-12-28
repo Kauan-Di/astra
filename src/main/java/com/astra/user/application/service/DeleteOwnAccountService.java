@@ -3,12 +3,9 @@ package com.astra.user.application.service;
 import com.astra.shared.exception.ConflictException;
 import com.astra.user.application.port.in.DeleteOwnAccountCommand;
 import com.astra.user.application.port.in.DeleteOwnAccountUseCase;
-import com.astra.user.application.port.out.BeforeUserDeletionPort;
-import com.astra.user.application.port.out.DeleteUserPort;
 import com.astra.user.application.port.out.LoadUserPort;
 import com.astra.user.application.port.out.PasswordHasherPort;
 import com.astra.user.domain.User;
-import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,16 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 class DeleteOwnAccountService implements DeleteOwnAccountUseCase {
 
     private final LoadUserPort loadUserPort;
-    private final DeleteUserPort deleteUserPort;
+    private final AccountRemoval accountRemoval;
     private final PasswordHasherPort passwordHasherPort;
 
-    private final List<BeforeUserDeletionPort> beforeUserDeletionPorts;
-
-    DeleteOwnAccountService(LoadUserPort loadUserPort, DeleteUserPort deleteUserPort, PasswordHasherPort passwordHasherPort,
-                            List<BeforeUserDeletionPort> beforeUserDeletionPorts) {
-        this.beforeUserDeletionPorts = beforeUserDeletionPorts;
+    DeleteOwnAccountService(LoadUserPort loadUserPort, AccountRemoval accountRemoval, PasswordHasherPort passwordHasherPort) {
         this.loadUserPort = loadUserPort;
-        this.deleteUserPort = deleteUserPort;
+        this.accountRemoval = accountRemoval;
         this.passwordHasherPort = passwordHasherPort;
     }
 
@@ -42,7 +35,6 @@ class DeleteOwnAccountService implements DeleteOwnAccountUseCase {
         } else if (!user.isConfirmedByEmail(command.confirmation())) {
             throw new ConflictException("Digite o e-mail da sua conta para confirmar");
         }
-        beforeUserDeletionPorts.forEach(port -> port.beforeDeletion(user.getId()));
-        deleteUserPort.delete(user.getId());
+        accountRemoval.remove(user.getId());
     }
 }
