@@ -4,6 +4,7 @@ import com.astra.github.application.port.out.BuildAuthorizeUrlPort;
 import com.astra.github.application.port.out.ExchangeOAuthCodePort;
 import com.astra.github.application.port.out.LoadGitHubProfilePort;
 import com.astra.github.application.port.out.RefreshAccessTokenPort;
+import com.astra.github.application.port.out.RevokeAuthorizationPort;
 import com.astra.github.domain.GitHubProfile;
 import com.astra.github.domain.TokenGrant;
 import java.net.URLEncoder;
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 class GitHubOAuthAdapter implements BuildAuthorizeUrlPort, ExchangeOAuthCodePort, RefreshAccessTokenPort,
-        LoadGitHubProfilePort {
+        LoadGitHubProfilePort, RevokeAuthorizationPort {
 
     private final GitHubApiClient apiClient;
     private final String clientId;
@@ -44,6 +45,11 @@ class GitHubOAuthAdapter implements BuildAuthorizeUrlPort, ExchangeOAuthCodePort
     @Override
     public TokenGrant refresh(String refreshToken) {
         return apiClient.refreshToken(refreshToken);
+    }
+
+    @Override
+    public void revoke(String accessToken) {
+        apiClient.deleteGrant(accessToken);
     }
 
     @Override

@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -46,6 +47,15 @@ class GitHubApiClient {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .retrieve()
                 .body(new ParameterizedTypeReference<>() {});
+    }
+
+    void deleteGrant(String accessToken) {
+        restClient.method(HttpMethod.DELETE)
+                .uri("https://api.github.com/applications/{clientId}/grant", clientId)
+                .headers(headers -> headers.setBasicAuth(clientId, clientSecret))
+                .body(Map.of("access_token", accessToken))
+                .retrieve()
+                .toBodilessEntity();
     }
 
     JsonNode graphql(String accessToken, String query, Map<String, Object> variables) {

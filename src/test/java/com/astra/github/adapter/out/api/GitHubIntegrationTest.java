@@ -2,6 +2,8 @@ package com.astra.github.adapter.out.api;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -10,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.astra.TestcontainersConfiguration;
+import com.astra.github.domain.GitHubApiException;
 import com.astra.github.domain.TokenGrant;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -147,10 +150,37 @@ class GitHubIntegrationTest {
 
         mockMvc.perform(delete("/github/connection").header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
+        verify(gitHubApiClient).deleteGrant("gho_access");
 
         mockMvc.perform(get("/github/status").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.connected").value(false));
+    }
+
+    @Test
+    void desconectaMesmoQuandoRevogacaoFalha() throws Exception {
+        String token = authToken();
+        connectGitHub(token);
+        doThrow(new GitHubApiException("GitHub fora do ar")).when(gitHubApiClient).deleteGrant(anyString());
+
+        mockMvc.perform(delete("/github/connection").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/github/status").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.connected").value(false));
+    }
+
+    @Test
+    void excluirContaRevogaAutorizacao() throws Exception {
+        String token = authToken();
+        connectGitHub(token);
+
+        mockMvc.perform(delete("/me").header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"password\":\"Xk9$mQ2vN8pL4wR7\"}"))
+                .andExpect(status().isNoContent());
+
+        verify(gitHubApiClient).deleteGrant("gho_access");
     }
 
     @Test
