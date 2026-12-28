@@ -37,6 +37,9 @@ const ResetPasswordPage = lazy(() =>
 )
 const TermsPage = lazy(() => import("@/pages/TermsPage").then((m) => ({ default: m.TermsPage })))
 const SessionsPage = lazy(pageLoaders.sessions)
+const GitHubConnectedPage = lazy(() =>
+  import("@/pages/GitHubConnectedPage").then((m) => ({ default: m.GitHubConnectedPage })),
+)
 
 function App() {
   return (
@@ -59,6 +62,7 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Route>
+          <Route path="/github/connected" element={<GitHubConnectedPage />} />
           <Route path="/privacidade" element={<PrivacyPage />} />
           <Route path="/termos" element={<TermsPage />} />
           <Route element={<ProtectedLayout />}>

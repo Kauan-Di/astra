@@ -69,14 +69,14 @@ class GitHubConnectionController {
         try {
             userId = connectGitHubUseCase.connect(code, state);
         } catch (RuntimeException e) {
-            response.sendRedirect(frontendUrl + "/dashboard?githubError=1");
+            response.sendRedirect(frontendUrl + "/github/connected?githubError=1");
             return;
         }
         try {
             syncGitHubUseCase.sync(userId);
         } catch (RuntimeException ignoredSyncFailure) {
         }
-        response.sendRedirect(frontendUrl + "/dashboard");
+        response.sendRedirect(frontendUrl + "/github/connected");
     }
 
     @GetMapping("/status")

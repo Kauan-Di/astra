@@ -39,6 +39,12 @@ export function GitHubProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  useEffect(() => {
+    if (status?.connected) return
+    window.addEventListener("focus", refresh)
+    return () => window.removeEventListener("focus", refresh)
+  }, [status?.connected])
+
   async function connect() {
     const res = await api.get<{ url: string }>("/github/connect/authorize-url")
     window.location.href = res.data.url

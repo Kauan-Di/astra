@@ -1,7 +1,6 @@
 package com.astra.user.application.service;
 
 import com.astra.user.application.port.in.DeleteUserUseCase;
-import com.astra.user.application.port.out.DeleteUserPort;
 import com.astra.user.application.port.out.LoadUserPort;
 import com.astra.user.domain.User;
 import java.util.UUID;
@@ -12,11 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 class DeleteUserService implements DeleteUserUseCase {
 
     private final LoadUserPort loadUserPort;
-    private final DeleteUserPort deleteUserPort;
+    private final AccountRemoval accountRemoval;
 
-    DeleteUserService(LoadUserPort loadUserPort, DeleteUserPort deleteUserPort) {
+    DeleteUserService(LoadUserPort loadUserPort, AccountRemoval accountRemoval) {
         this.loadUserPort = loadUserPort;
-        this.deleteUserPort = deleteUserPort;
+        this.accountRemoval = accountRemoval;
     }
 
     @Override
@@ -25,6 +24,6 @@ class DeleteUserService implements DeleteUserUseCase {
         User actor = OwnedUser.actor(loadUserPort, actorId);
         User target = actorId.equals(targetId) ? actor : OwnedUser.target(loadUserPort, targetId);
         actor.checkCanDelete(target);
-        deleteUserPort.delete(targetId);
+        accountRemoval.remove(targetId);
     }
 }

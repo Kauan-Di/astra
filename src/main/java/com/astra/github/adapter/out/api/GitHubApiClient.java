@@ -4,13 +4,18 @@ import com.astra.github.domain.GitHubApiException;
 import com.astra.github.domain.TokenGrant;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 @Component
@@ -18,8 +23,10 @@ class GitHubApiClient {
 
     private static final String TOKEN_URL = "https://github.com/login/oauth/access_token";
     private static final long DEFAULT_EXPIRES_IN_SECONDS = 28800L;
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+    private static final Duration READ_TIMEOUT = Duration.ofSeconds(20);
 
-    private final RestClient restClient = RestClient.create();
+    private final RestClient restClient = RestClient.builder().requestFactory(requestFactory()).build();
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final String clientId;
     private final String clientSecret;
@@ -28,6 +35,13 @@ class GitHubApiClient {
                     @Value("${spring.security.oauth2.client.registration.github.client-secret}") String clientSecret) {
         this.clientId = clientId;
         this.clientSecret = clientSecret;
+    }
+
+    private static JdkClientHttpRequestFactory requestFactory() {
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
+                HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build());
+        factory.setReadTimeout(READ_TIMEOUT);
+        return factory;
     }
 
     TokenGrant exchangeCode(String code, String redirectUri) {
@@ -46,6 +60,19 @@ class GitHubApiClient {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .retrieve()
                 .body(new ParameterizedTypeReference<>() {});
+    }
+
+    void deleteGrant(String accessToken) {
+        try {
+            restClient.method(HttpMethod.DELETE)
+                    .uri("https://api.github.com/applications/{clientId}/grant", clientId)
+                    .headers(headers -> headers.setBasicAuth(clientId, clientSecret))
+                    .body(Map.of("access_token", accessToken))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            throw new GitHubApiException("GitHub não revogou a autorização", e);
+        }
     }
 
     JsonNode graphql(String accessToken, String query, Map<String, Object> variables) {
