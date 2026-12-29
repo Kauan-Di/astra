@@ -14,3 +14,26 @@ assert.equal(weekStreak(lastTwoWeeks, 3, new Date(2026, 11, 29)), 0)
 assert.equal(weekStreak(new Set(), 1, sunday), 0)
 
 console.log("habit-stats ok")
+
+{
+  const { buildHabitReport } = await import("../src/lib/habitReport.ts")
+  const today = new Date(2026, 11, 29)
+  const range = (from, count) => Array.from({ length: count }, (_, i) => dayKey(new Date(2026, 11, from + i)))
+  const habit = { id: "1", name: "Ler", weeklyTarget: 5, checkedDays: [...range(14, 7), ...range(28, 1)] }
+  const focus = [...range(14, 7).map((day) => ({ day, minutes: 60 })), { day: "2026-12-22", minutes: 70 }]
+
+  const report = buildHabitReport([habit], focus, today)
+  assert.equal(dayKey(report.weekStarts.at(-1)), "2026-12-21")
+  assert.deepEqual(report.rows[0].weeks.slice(-3), [null, 7, 0])
+  assert.deepEqual(report.percents.slice(-3), [null, 100, 0])
+  assert.deepEqual(report.weekdays, [50, 50, 50, 50, 50, 50, 50])
+  assert.deepEqual(
+    { ...report.focusByHabit[0] },
+    { id: "1", name: "Ler", withHabit: 60, without: 10, withDays: 7, withoutDays: 7 },
+  )
+
+  const empty = buildHabitReport([{ ...habit, checkedDays: [] }], focus, today)
+  assert.ok(empty.percents.every((p) => p === null))
+  assert.equal(empty.focusByHabit.length, 0)
+  console.log("habit-report ok")
+}

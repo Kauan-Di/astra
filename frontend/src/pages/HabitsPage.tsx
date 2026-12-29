@@ -10,6 +10,8 @@ import type { Habit } from "@/lib/types"
 import { CardGridSkeleton } from "@/components/CardGridSkeleton"
 import { HabitCheck } from "@/components/habits/HabitCheck"
 import { HabitModal } from "@/components/habits/HabitModal"
+import { WeeklyReport } from "@/components/habits/WeeklyReport"
+import { PillToggleButton } from "@/components/PillToggleButton"
 import { Button } from "@/components/ui/button"
 
 const HISTORY_WEEKS = 52
@@ -143,6 +145,7 @@ function HabitRow({
 export function HabitsPage() {
   const reducedMotion = useReducedMotion()
   const { data: habits, isPending, isError, toggle } = useHabits()
+  const [view, setView] = useState<"week" | "report">("week")
   const [week, setWeek] = useState({ offset: 0, direction: 0 })
   const [modal, setModal] = useState<{ open: boolean; habit: Habit | null }>({ open: false, habit: null })
 
@@ -181,7 +184,28 @@ export function HabitsPage() {
         </Button>
       </div>
 
-      {list.length === 0 ? (
+      <div className="-mt-2 flex w-fit gap-1 rounded-md border bg-muted/30 p-1">
+        {(
+          [
+            { key: "week", label: "Semana" },
+            { key: "report", label: "Relatório" },
+          ] as const
+        ).map((tab) => (
+          <PillToggleButton
+            key={tab.key}
+            active={view === tab.key}
+            layoutId="habits-view-pill"
+            onClick={() => setView(tab.key)}
+            className="h-7 px-3 max-sm:h-9"
+          >
+            {tab.label}
+          </PillToggleButton>
+        ))}
+      </div>
+
+      {view === "report" ? (
+        <WeeklyReport habits={list} />
+      ) : list.length === 0 ? (
         <button
           type="button"
           onClick={create}
