@@ -25,6 +25,9 @@ export function PrivacyContent() {
             guardada: guardamos só uma versão embaralhada dela (hash BCrypt).
           </li>
           <li>
+            <strong>Hábitos:</strong> nome dos hábitos, meta semanal e os dias que você marcou.
+          </li>
+          <li>
             <strong>Login com Google ou GitHub:</strong> nome, e-mail e foto que o provedor nos envia quando você
             escolhe entrar por ele.
           </li>

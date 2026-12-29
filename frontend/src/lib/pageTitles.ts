@@ -1,6 +1,7 @@
 export const PAGE_TITLES: Record<string, string> = {
   dashboard: "Dashboard",
   sessions: "Sessões",
+  habits: "Hábitos",
   courses: "Cursos",
   roadmaps: "Roadmaps",
   friends: "Amigos",

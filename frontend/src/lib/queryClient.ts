@@ -8,6 +8,7 @@ import type {
   Dashboard,
   GitHubActivityResponse,
   GitHubInsightsResponse,
+  Habit,
   RankingEntry,
   Roadmap,
   Session,
@@ -40,6 +41,7 @@ export const queryKeys = {
   courses: ["courses"] as const,
   course: (id: string) => ["courses", id] as const,
   categories: ["categories"] as const,
+  habits: ["habits"] as const,
 }
 
 export function fetchJson<T>(url: string, params?: Record<string, unknown>) {
@@ -61,6 +63,11 @@ export const byCategoryQuery = (days: number) =>
     queryKey: queryKeys.byCategory(days),
     queryFn: fetchJson<CategoryMinutes[]>("/dashboard/by-category", { days }),
   })
+
+export const habitsQuery = queryOptions({
+  queryKey: queryKeys.habits,
+  queryFn: fetchJson<Habit[]>("/habits"),
+})
 
 export const roadmapsQuery = queryOptions({
   queryKey: queryKeys.roadmaps,
@@ -121,6 +128,10 @@ export function invalidateRoadmaps() {
 
 export function invalidateGitHub() {
   return invalidate(queryKeys.githubInsights, queryKeys.githubActivity)
+}
+
+export function invalidateHabits() {
+  return invalidate(queryKeys.habits)
 }
 
 export function invalidateRanking() {

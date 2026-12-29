@@ -5,8 +5,16 @@ export type User = {
   bio: string | null
   role: "USER" | "ADMIN" | "OWNER"
   tag: string
+  plan: "FREE" | "PRO"
   hasPassword?: boolean
   termsAccepted?: boolean
+}
+
+export type Habit = {
+  id: string
+  name: string
+  weeklyTarget: number
+  checkedDays: string[]
 }
 
 export type AdminUser = {

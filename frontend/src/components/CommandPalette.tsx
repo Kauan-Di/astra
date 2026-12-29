@@ -110,7 +110,7 @@ export function CommandPalette() {
         run: toggleTheme,
       },
     ]
-    const pages: Command[] = navGroupsFor(user?.role).flatMap((group) =>
+    const pages: Command[] = navGroupsFor(user).flatMap((group) =>
       group.items.map((item) => ({
         id: `page:${item.to}`,
         group: "Páginas",
