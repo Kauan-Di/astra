@@ -21,7 +21,7 @@ class CreateHabitService implements CreateHabitUseCase {
     @Override
     @Transactional
     public HabitResponse create(SaveHabitCommand command) {
-        Habit habit = habitPort.save(new Habit(null, command.userId(), command.name(), command.weeklyTarget()));
+        Habit habit = habitPort.save(new Habit(null, command.userId(), command.name(), command.weeklyTarget(), null));
         return HabitResponse.from(habit, List.of());
     }
 }

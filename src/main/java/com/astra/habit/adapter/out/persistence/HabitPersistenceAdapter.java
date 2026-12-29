@@ -37,7 +37,7 @@ class HabitPersistenceAdapter implements HabitPort, HabitCheckPort {
                 : repository.findById(habit.id()).orElseThrow();
         entity.setName(habit.name());
         entity.setWeeklyTarget(habit.weeklyTarget());
-        return toDomain(repository.save(entity));
+        return toDomain(repository.saveAndFlush(entity));
     }
 
     @Override
@@ -63,6 +63,7 @@ class HabitPersistenceAdapter implements HabitPort, HabitCheckPort {
     }
 
     private Habit toDomain(HabitJpaEntity entity) {
-        return new Habit(entity.getId(), entity.getUserId(), entity.getName(), entity.getWeeklyTarget());
+        return new Habit(entity.getId(), entity.getUserId(), entity.getName(), entity.getWeeklyTarget(),
+                entity.getCreatedAt());
     }
 }

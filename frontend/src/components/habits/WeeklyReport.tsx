@@ -4,22 +4,19 @@ import { useQuery } from "@tanstack/react-query"
 import { motion, useReducedMotion } from "motion/react"
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp } from "lucide-react"
 import { useCountUp } from "@/hooks/use-count-up"
-import { addDays } from "@/lib/studyStats"
+import { formatShortDay, formatWeekday } from "@/lib/format"
+import { weekDays } from "@/lib/habitStats"
 import { buildHabitReport, MIN_SAMPLE_DAYS, REPORT_WEEKS } from "@/lib/habitReport"
 import { heatmapQuery } from "@/lib/queryClient"
-import type { Habit } from "@/lib/types"
+import { addDays } from "@/lib/studyStats"
+import type { TrackedHabit } from "@/lib/types"
 import { cn, enterAt } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
 
-const WEEKDAY_NAMES = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
-const WEEKDAY_SHORT = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
-
-const shortDate = (day: Date) => day.toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "")
-
 function weekLabel(start: Date) {
   const end = addDays(start, 6)
-  return `${start.getMonth() === end.getMonth() ? start.getDate() : shortDate(start)} – ${shortDate(end)}`
+  return `${start.getMonth() === end.getMonth() ? start.getDate() : formatShortDay(start)} – ${formatShortDay(end)}`
 }
 
 const minutes = (value: number) => `${Math.floor(value / 60)}h ${String(value % 60).padStart(2, "0")}`
@@ -84,7 +81,7 @@ function Summary({ label, total, previous, children }: { label: string; total: n
   )
 }
 
-export function WeeklyReport({ habits }: { habits: Habit[] }) {
+export function WeeklyReport({ habits }: { habits: TrackedHabit[] }) {
   const reducedMotion = useReducedMotion()
   const focus = useQuery(heatmapQuery)
   const [back, setBack] = useState(0)
@@ -105,8 +102,10 @@ export function WeeklyReport({ habits }: { habits: Habit[] }) {
 
   const last = REPORT_WEEKS - 1
   const week = Math.max(first, last - back)
-  const best = Math.max(...report.weekdays)
-  const worst = Math.min(...report.weekdays)
+  const rates = report.weekdays.filter((rate) => rate !== null)
+  const best = Math.max(...rates)
+  const worst = Math.min(...rates)
+  const dayNames = weekDays(report.weekStarts[0])
 
   return (
     <div className="flex flex-col gap-6">
@@ -124,14 +123,14 @@ export function WeeklyReport({ habits }: { habits: Habit[] }) {
       <Block title="Por hábito" hint="Semana selecionada e as 8 últimas" delay={0.08}>
         <div className="divide-y">
           {report.rows.map((habit) => {
-            const done = habit.weeks[week]
-            const met = done !== null && done >= habit.target
+            const selected = habit.weeks[week]
+            const met = selected !== null && selected.done >= selected.goal
             return (
               <div key={habit.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{habit.name}</p>
                   <p className={cn("text-xs text-muted-foreground tabular-nums", met && "text-emerald-600 dark:text-emerald-400")}>
-                    {done === null ? "Sem marcações ainda" : `${done}/${habit.target}`}
+                    {selected === null ? "Ainda não acompanhado" : `${selected.done}/${selected.goal}`}
                     {met && " · meta batida"}
                   </p>
                 </div>
@@ -139,9 +138,9 @@ export function WeeklyReport({ habits }: { habits: Habit[] }) {
                   {habit.weeks.map((value, i) => (
                     <div key={i} className="flex h-full flex-1 items-end">
                       <Bar
-                        value={(Math.min(value ?? 0, habit.target) / habit.target) * 100}
+                        value={value ? (Math.min(value.done, value.goal) / value.goal) * 100 : 0}
                         delay={i * 0.03}
-                        className={cn((value ?? 0) >= habit.target ? "bg-emerald-500" : "bg-muted-foreground/30", i !== week && "opacity-40")}
+                        className={cn(value && value.done >= value.goal ? "bg-emerald-500" : "bg-muted-foreground/30", i !== week && "opacity-40")}
                       />
                     </div>
                   ))}
@@ -155,22 +154,26 @@ export function WeeklyReport({ habits }: { habits: Habit[] }) {
       <div className="grid gap-6 lg:grid-cols-2">
         <Block title="Seus dias" hint="Quanto você cumpre em cada dia, nas últimas 8 semanas" delay={0.16}>
           <div className="flex h-36 items-end gap-2">
-            {report.weekdays.map((rate, i) => (
-              <div key={WEEKDAY_SHORT[i]} className="flex h-full flex-1 flex-col items-center gap-2" title={`${rate}%`}>
-                <div className="flex w-full flex-1 items-end">
-                  <Bar value={rate} delay={i * 0.05} className={best === worst ? "bg-muted-foreground/30" : rate === best ? "bg-emerald-500" : rate === worst ? "bg-amber-500" : "bg-muted-foreground/30"} />
+            {report.weekdays.map((rate, i) => {
+              const short = formatWeekday(dayNames[i], "short")
+              const color = best !== worst && rate === best ? "bg-emerald-500" : best !== worst && rate === worst ? "bg-amber-500" : "bg-muted-foreground/30"
+              return (
+                <div key={short} className="flex h-full flex-1 flex-col items-center gap-2" title={rate === null ? "Sem dados" : `${rate}%`}>
+                  <div className="flex w-full flex-1 items-end">
+                    {rate !== null && <Bar value={rate} delay={i * 0.05} className={color} />}
+                  </div>
+                  <span className="text-[10px] text-muted-foreground">{short}</span>
                 </div>
-                <span className="text-[10px] text-muted-foreground">{WEEKDAY_SHORT[i]}</span>
-              </div>
-            ))}
+              )
+            })}
           </div>
           <p className="text-sm">
             {best === worst ? (
               "Ainda não há diferença entre os dias."
             ) : (
               <>
-                Seu melhor dia é <span className="font-medium">{WEEKDAY_NAMES[report.weekdays.indexOf(best)]}</span> ({best}%). O mais fraco é{" "}
-                <span className="font-medium">{WEEKDAY_NAMES[report.weekdays.indexOf(worst)]}</span> ({worst}%).
+                Seu melhor dia é <span className="font-medium">{formatWeekday(dayNames[report.weekdays.indexOf(best)], "long")}</span> ({best}%). O mais fraco é{" "}
+                <span className="font-medium">{formatWeekday(dayNames[report.weekdays.indexOf(worst)], "long")}</span> ({worst}%).
               </>
             )}
           </p>

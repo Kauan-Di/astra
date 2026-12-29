@@ -72,6 +72,7 @@ class HabitIntegrationTest {
     private String createHabit(String token) throws Exception {
         String created = mockMvc.perform(as(token, post("/habits")).content(BODY))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.createdAt").isNotEmpty())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(created, "$.id");
     }
@@ -113,7 +114,8 @@ class HabitIntegrationTest {
                 .andExpect(status().isNoContent());
         mockMvc.perform(as(pro, get("/habits")))
                 .andExpect(jsonPath("$[0].name").value("Treinar"))
-                .andExpect(jsonPath("$[0].weeklyTarget").value(3));
+                .andExpect(jsonPath("$[0].weeklyTarget").value(3))
+                .andExpect(jsonPath("$[0].createdAt").isNotEmpty());
 
         mockMvc.perform(as(pro, delete("/habits/{id}", id))).andExpect(status().isNoContent());
         mockMvc.perform(as(pro, get("/habits"))).andExpect(jsonPath("$.length()").value(0));

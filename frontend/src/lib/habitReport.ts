@@ -4,7 +4,13 @@ import { addDays, dayKey } from "./studyStats.ts"
 export const REPORT_WEEKS = 8
 export const MIN_SAMPLE_DAYS = 7
 
-type ReportHabit = { id: string; name: string; weeklyTarget: number; checkedDays: string[] }
+type ReportHabit = {
+  id: string
+  name: string
+  weeklyTarget: number
+  createdAt: string
+  checked: ReadonlySet<string>
+}
 
 const average = (values: number[]) => Math.round(values.reduce((sum, v) => sum + v, 0) / values.length)
 
@@ -15,26 +21,27 @@ export function buildHabitReport(habits: ReportHabit[], focus: { day: string; mi
   const minutesByDay = new Map(focus.map((f) => [f.day, f.minutes]))
 
   const rows = habits.map((habit) => {
-    const checked = new Set(habit.checkedDays)
-    const first = [...habit.checkedDays].sort()[0]
-    const tracked = first ? days.filter((d) => dayKey(d) >= first) : []
+    const since = [dayKey(new Date(habit.createdAt)), ...habit.checked].sort()[0]
+    const tracked = days.filter((d) => dayKey(d) >= since)
     return {
       id: habit.id,
       name: habit.name,
       target: habit.weeklyTarget,
-      checked,
+      checked: habit.checked,
       tracked,
-      weeks: weekStarts.map((start) =>
-        first && dayKey(addDays(start, 6)) >= first ? checksInWeek(checked, start) : null,
-      ),
+      weeks: weekStarts.map((start) => {
+        const available = weekDays(start).filter((d) => dayKey(d) >= since).length
+        if (!available) return null
+        return { done: checksInWeek(habit.checked, start), goal: Math.min(habit.weeklyTarget, available) }
+      }),
     }
   })
 
   const percents = weekStarts.map((_, week) => {
-    const active = rows.filter((row) => row.weeks[week] !== null)
-    const goal = active.reduce((sum, row) => sum + row.target, 0)
+    const active = rows.flatMap((row) => row.weeks[week] ?? [])
+    const goal = active.reduce((sum, w) => sum + w.goal, 0)
     if (!goal) return null
-    const done = active.reduce((sum, row) => sum + Math.min(row.weeks[week] ?? 0, row.target), 0)
+    const done = active.reduce((sum, w) => sum + Math.min(w.done, w.goal), 0)
     return Math.round((done / goal) * 100)
   })
 
@@ -48,7 +55,7 @@ export function buildHabitReport(habits: ReportHabit[], focus: { day: string; mi
         if (row.checked.has(dayKey(day))) done++
       }
     }
-    return total ? Math.round((done / total) * 100) : 0
+    return total ? Math.round((done / total) * 100) : null
   })
 
   const focusByHabit = rows

@@ -21,6 +21,6 @@ class UpdateHabitService implements UpdateHabitUseCase {
     @Transactional
     public void update(UUID habitId, SaveHabitCommand command) {
         OwnedHabit.require(habitPort, command.userId(), habitId);
-        habitPort.save(new Habit(habitId, command.userId(), command.name(), command.weeklyTarget()));
+        habitPort.save(new Habit(habitId, command.userId(), command.name(), command.weeklyTarget(), null));
     }
 }

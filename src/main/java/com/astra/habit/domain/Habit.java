@@ -1,9 +1,10 @@
 package com.astra.habit.domain;
 
+import java.time.OffsetDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
-public record Habit(UUID id, UUID userId, String name, int weeklyTarget) {
+public record Habit(UUID id, UUID userId, String name, int weeklyTarget, OffsetDateTime createdAt) {
 
     public Habit {
         Objects.requireNonNull(userId);

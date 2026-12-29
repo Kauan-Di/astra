@@ -14,6 +14,7 @@ export type Habit = {
   id: string
   name: string
   weeklyTarget: number
+  createdAt: string
   checkedDays: string[]
 }
 
