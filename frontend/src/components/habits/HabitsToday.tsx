@@ -14,7 +14,7 @@ export function HabitsToday() {
 
   if (habits.length === 0) return null
 
-  const done = habits.filter((h) => h.checkedDays.includes(today)).length
+  const done = habits.filter((h) => h.checked.has(today)).length
 
   return (
     <motion.section {...enterAt(0.26, reducedMotion)} className="flex flex-col gap-4 rounded-2xl border p-5 sm:p-6">
@@ -32,7 +32,7 @@ export function HabitsToday() {
       </div>
       <div className="flex flex-wrap gap-2">
         {habits.map((habit) => {
-          const checked = habit.checkedDays.includes(today)
+          const checked = habit.checked.has(today)
           return (
             <motion.button
               key={habit.id}

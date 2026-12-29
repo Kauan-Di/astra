@@ -6,10 +6,12 @@ import type { Habit } from "@/lib/types"
 
 const mutationKey = ["habit-check"]
 
+const withChecked = (habits: Habit[]) => habits.map((habit) => ({ ...habit, checked: new Set(habit.checkedDays) }))
+
 type Toggle = { habitId: string; day: string; done: boolean }
 
 export function useHabits(enabled = true) {
-  const result = useQuery({ ...habitsQuery, enabled })
+  const result = useQuery({ ...habitsQuery, enabled, select: withChecked })
   const toggle = useMutation({
     mutationKey,
     scope: { id: "habit-check" },

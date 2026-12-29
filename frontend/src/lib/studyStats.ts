@@ -5,6 +5,12 @@ export function dayKey(date: Date): string {
   return `${year}-${month}-${day}`
 }
 
+export function addDays(date: Date, days: number) {
+  const result = new Date(date)
+  result.setDate(result.getDate() + days)
+  return result
+}
+
 export function formatDays(n: number) {
   return n === 1 ? "1 dia" : `${n} dias`
 }

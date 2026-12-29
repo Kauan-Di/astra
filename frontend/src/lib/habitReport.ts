@@ -1,5 +1,5 @@
-import { addDays, checksInWeek, weekDays, weekStart } from "./habitStats.ts"
-import { dayKey } from "./studyStats.ts"
+import { checksInWeek, weekDays, weekStart } from "./habitStats.ts"
+import { addDays, dayKey } from "./studyStats.ts"
 
 export const REPORT_WEEKS = 8
 export const MIN_SAMPLE_DAYS = 7

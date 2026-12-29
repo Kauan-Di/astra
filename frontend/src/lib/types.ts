@@ -17,6 +17,8 @@ export type Habit = {
   checkedDays: string[]
 }
 
+export type TrackedHabit = Habit & { checked: ReadonlySet<string> }
+
 export type AdminUser = {
   id: string
   name: string

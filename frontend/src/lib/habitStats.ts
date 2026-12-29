@@ -1,8 +1,4 @@
-import { dayKey } from "./studyStats.ts"
-
-export function addDays(date: Date, days: number) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
-}
+import { addDays, dayKey } from "./studyStats.ts"
 
 export function weekStart(date: Date) {
   return addDays(date, -((date.getDay() + 6) % 7))
