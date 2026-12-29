@@ -10,6 +10,7 @@ import com.astra.user.application.port.out.HandlePort;
 import com.astra.user.application.port.out.LoadUserPort;
 import com.astra.user.application.port.out.UpdateUserPort;
 import com.astra.user.application.port.out.UserReadsPort;
+import com.astra.user.domain.Plan;
 import com.astra.user.domain.Role;
 import com.astra.user.domain.User;
 import java.util.Collection;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
@@ -78,8 +80,13 @@ class UserPersistenceAdapter implements CreateUserPort, LoadUserPort, UpdateUser
     public Optional<AuthInfo> loadAuthInfo(UUID userId) {
         return repository.findAuthInfoById(userId)
                 .map(v -> new AuthInfo(v.getRole(),
-                        Role.valueOf(v.getRole()).withLowerRoles().stream().map(Role::name).toList(),
+                        authorities(v.getRole(), v.getPlan()),
                         v.getBannedAt() != null));
+    }
+
+    private static List<String> authorities(String role, String plan) {
+        return Stream.concat(Role.valueOf(role).withLowerRoles().stream().map(Role::name),
+                Plan.valueOf(plan) == Plan.PRO ? Stream.of(Plan.PRO.name()) : Stream.empty()).toList();
     }
 
     @Override

@@ -6,6 +6,7 @@ import com.astra.TestcontainersConfiguration;
 import com.astra.user.application.port.in.UserSummary;
 import com.astra.user.domain.Avatar;
 import com.astra.user.domain.OAuthConnection;
+import com.astra.user.domain.Plan;
 import com.astra.user.domain.Role;
 import com.astra.user.domain.User;
 import jakarta.persistence.EntityManager;
@@ -69,7 +70,7 @@ class UserPersistenceAdapterTest {
         loaded.changeProfile("Bia Nova", "0007", "bio");
         loaded.acceptTerms(NOW);
         User owner = User.withId(UUID.randomUUID(), "Dono", "d@astra.local", "h", null, Role.OWNER, null, "0001",
-                null, null, NOW);
+                null, null, NOW, Plan.FREE);
         owner.promote(loaded);
         owner.ban(loaded, NOW);
         users.update(loaded);

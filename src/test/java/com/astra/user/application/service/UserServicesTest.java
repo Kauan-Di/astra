@@ -22,6 +22,7 @@ import com.astra.user.application.port.out.PasswordHasherPort;
 import com.astra.user.application.port.out.PublishUserRegisteredPort;
 import com.astra.user.application.port.out.RevokeAllRefreshTokensPort;
 import com.astra.user.application.port.out.UpdateUserPort;
+import com.astra.user.domain.Plan;
 import com.astra.user.domain.Role;
 import com.astra.user.domain.User;
 import java.time.Clock;
@@ -48,7 +49,7 @@ class UserServicesTest {
 
     private User stored(String passwordHash) {
         User user = User.withId(UUID.randomUUID(), "Ana", "ana@astra.local", passwordHash, null, Role.USER, null,
-                "0001", null, null, OffsetDateTime.now(CLOCK));
+                "0001", null, null, OffsetDateTime.now(CLOCK), Plan.FREE);
         when(loadUserPort.load(user.getId())).thenReturn(Optional.of(user));
         when(loadUserPort.loadByEmail(user.getEmail())).thenReturn(Optional.of(user));
         return user;
@@ -67,7 +68,7 @@ class UserServicesTest {
                 .isInstanceOf(UnauthorizedException.class);
 
         User noPassword = User.withId(UUID.randomUUID(), "G", "g@astra.local", null, null, Role.USER, null, "0002",
-                null, null, null);
+                null, null, null, Plan.FREE);
         when(loadUserPort.loadByEmail("g@astra.local")).thenReturn(Optional.of(noPassword));
         assertThatThrownBy(() -> service.logIn(new LogInCommand("g@astra.local", PASSWORD)))
                 .isInstanceOf(UnauthorizedException.class);

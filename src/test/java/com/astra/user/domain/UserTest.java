@@ -14,7 +14,7 @@ class UserTest {
 
     private static User user(Role role) {
         return User.withId(UUID.randomUUID(), "Nome", "nome@astra.local", "hash", null, role, null, "0001", null,
-                null, NOW);
+                null, NOW, Plan.FREE);
     }
 
     @Test

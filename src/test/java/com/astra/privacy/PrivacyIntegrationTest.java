@@ -141,7 +141,7 @@ class PrivacyIntegrationTest {
 
         java.util.Map<String, Object> export = JsonPath.read(body, "$");
         assertThat(export.keySet()).containsExactly("exportedAt", "profile", "categories", "sessions", "courses",
-                "goals", "roadmaps", "coursePins", "friendships", "groups", "messages", "github");
+                "goals", "roadmaps", "coursePins", "friendships", "groups", "messages", "github", "habits");
     }
 
     @Test

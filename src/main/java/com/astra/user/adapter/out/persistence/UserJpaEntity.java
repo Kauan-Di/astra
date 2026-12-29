@@ -44,6 +44,9 @@ class UserJpaEntity {
     @Column(nullable = false, length = 20)
     private String role;
 
+    @Column(nullable = false, length = 10)
+    private String plan;
+
     @Column(name = "banned_at")
     private OffsetDateTime bannedAt;
 

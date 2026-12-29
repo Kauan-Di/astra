@@ -21,6 +21,7 @@ import com.astra.user.application.port.out.SendPasswordResetEmailPort;
 import com.astra.user.application.port.out.UpdateUserPort;
 import com.astra.user.domain.PasswordResetToken;
 import com.astra.user.domain.RefreshToken;
+import com.astra.user.domain.Plan;
 import com.astra.user.domain.Role;
 import com.astra.user.domain.User;
 import java.time.Clock;
@@ -50,7 +51,7 @@ class PasswordResetServiceTest {
 
     private User stored(String passwordHash) {
         User user = User.withId(UUID.randomUUID(), "Ana", "ana@astra.local", passwordHash, null, Role.USER, null,
-                "0001", null, null, NOW);
+                "0001", null, null, NOW, Plan.FREE);
         when(loadUserPort.load(user.getId())).thenReturn(Optional.of(user));
         when(loadUserPort.loadByEmail(user.getEmail())).thenReturn(Optional.of(user));
         return user;

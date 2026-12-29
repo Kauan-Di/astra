@@ -87,6 +87,7 @@ class UserQueryService implements GetUserQuery, GetAuthInfoQuery, LoadUserSummar
         profile.put("tag", user.getTag());
         profile.put("bio", user.getBio());
         profile.put("role", user.getRole().name());
+        profile.put("plan", user.getPlan().name());
         profile.put("createdAt", user.getCreatedAt());
         profile.put("hasPassword", user.hasPassword());
         profile.put("termsAcceptedAt", user.getTermsAcceptedAt());

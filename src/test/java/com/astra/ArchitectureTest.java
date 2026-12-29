@@ -32,7 +32,8 @@ class ArchitectureTest {
             "com.astra.chat",
             "com.astra.call",
             "com.astra.github",
-            "com.astra.privacy"
+            "com.astra.privacy",
+            "com.astra.habit"
     );
 
     private static final List<String> NO_MAPPING_MODULES = List.of(
