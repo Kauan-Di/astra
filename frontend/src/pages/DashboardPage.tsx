@@ -27,6 +27,7 @@ import { EditGoalsModal } from "@/components/EditGoalsModal"
 import { PillToggleButton } from "@/components/PillToggleButton"
 import { CategoryBreakdown } from "@/components/dashboard/CategoryBreakdown"
 import { DayHero } from "@/components/dashboard/DayHero"
+import { HabitsToday } from "@/components/habits/HabitsToday"
 import { StatStrip } from "@/components/dashboard/StatStrip"
 
 const trendPeriods = [
@@ -140,6 +141,8 @@ export function DashboardPage() {
           bestStreak={data.longestStreak}
         />
       </div>
+
+      <HabitsToday />
 
       <Panel
         title="Atividade"

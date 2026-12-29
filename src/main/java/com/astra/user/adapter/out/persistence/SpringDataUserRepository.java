@@ -18,7 +18,7 @@ interface SpringDataUserRepository extends JpaRepository<UserJpaEntity, UUID> {
     @Query("select u.id from UserJpaEntity u where u.name = :name and u.tag = :tag")
     Optional<UUID> findIdByNameAndTag(@Param("name") String name, @Param("tag") String tag);
 
-    @Query("select u.role as role, u.bannedAt as bannedAt from UserJpaEntity u where u.id = :id")
+    @Query("select u.role as role, u.plan as plan, u.bannedAt as bannedAt from UserJpaEntity u where u.id = :id")
     Optional<AuthInfoView> findAuthInfoById(@Param("id") UUID id);
 
     @Query("select u.id as id, u.name as name, u.bio as bio, u.role as role, u.tag as tag "
@@ -31,6 +31,8 @@ interface SpringDataUserRepository extends JpaRepository<UserJpaEntity, UUID> {
 
     interface AuthInfoView {
         String getRole();
+
+        String getPlan();
 
         OffsetDateTime getBannedAt();
     }

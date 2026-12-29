@@ -1,4 +1,4 @@
-import { BookOpen, Clock, GitBranch, LayoutDashboard, Map, MessageCircle, ShieldCheck, Trophy, Users } from "lucide-react"
+import { BookOpen, CalendarCheck, Clock, GitBranch, LayoutDashboard, Map, MessageCircle, ShieldCheck, Trophy, Users } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 export type NavItem = { to: string; label: string; end: boolean; icon: LucideIcon }
@@ -34,8 +34,16 @@ export const ADMIN_GROUP: NavGroup = {
   items: [{ to: "/admin", label: "Admin", end: false, icon: ShieldCheck }],
 }
 
-export function navGroupsFor(role: string | undefined) {
-  return role === "ADMIN" || role === "OWNER" ? [...NAV_GROUPS, ADMIN_GROUP] : NAV_GROUPS
+const HABITS_ITEM: NavItem = { to: "/habits", label: "Hábitos", end: false, icon: CalendarCheck }
+
+export function navGroupsFor(user: { role: string; plan: string } | null | undefined) {
+  const groups =
+    user?.plan === "PRO"
+      ? NAV_GROUPS.map((group) =>
+          group.label === "Estudo" ? { ...group, items: [...group.items, HABITS_ITEM] } : group,
+        )
+      : NAV_GROUPS
+  return user?.role === "ADMIN" || user?.role === "OWNER" ? [...groups, ADMIN_GROUP] : groups
 }
 
 export function isLinkActive(pathname: string, to: string, end: boolean) {

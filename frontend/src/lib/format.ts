@@ -68,3 +68,11 @@ export function messageDayLabel(iso: string): string {
 export function messageTime(iso: string): string {
   return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
 }
+
+export function formatShortDay(day: Date) {
+  return day.toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "")
+}
+
+export function formatWeekday(day: Date, style: "short" | "long") {
+  return day.toLocaleDateString("pt-BR", { weekday: style }).replace(".", "").replace("-feira", "")
+}

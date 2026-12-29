@@ -15,6 +15,7 @@ public class User {
     private String passwordHash;
     private String bio;
     private Role role;
+    private final Plan plan;
     private OffsetDateTime bannedAt;
     private String tag;
     private OffsetDateTime termsAcceptedAt;
@@ -23,7 +24,7 @@ public class User {
 
     private User(UUID id, String name, String email, String passwordHash, String bio, Role role,
                  OffsetDateTime bannedAt, String tag, OffsetDateTime termsAcceptedAt, String termsVersion,
-                 OffsetDateTime createdAt) {
+                 OffsetDateTime createdAt, Plan plan) {
         this.id = id;
         this.name = Objects.requireNonNull(name);
         this.email = Objects.requireNonNull(email);
@@ -35,24 +36,25 @@ public class User {
         this.termsAcceptedAt = termsAcceptedAt;
         this.termsVersion = termsVersion;
         this.createdAt = createdAt;
+        this.plan = Objects.requireNonNull(plan);
     }
 
     public static User register(String name, String email, String passwordHash, String tag) {
         return new User(null, name, email, Objects.requireNonNull(passwordHash), null, Role.USER, null, tag, null,
-                null, null);
+                null, null, Plan.FREE);
     }
 
     public static User fromOAuth(String name, String email, String tag, OffsetDateTime now) {
-        User user = new User(null, name, email, null, null, Role.USER, null, tag, null, null, null);
+        User user = new User(null, name, email, null, null, Role.USER, null, tag, null, null, null, Plan.FREE);
         user.acceptTerms(now);
         return user;
     }
 
     public static User withId(UUID id, String name, String email, String passwordHash, String bio, Role role,
                               OffsetDateTime bannedAt, String tag, OffsetDateTime termsAcceptedAt,
-                              String termsVersion, OffsetDateTime createdAt) {
+                              String termsVersion, OffsetDateTime createdAt, Plan plan) {
         return new User(Objects.requireNonNull(id), name, email, passwordHash, bio, role, bannedAt, tag,
-                termsAcceptedAt, termsVersion, createdAt);
+                termsAcceptedAt, termsVersion, createdAt, plan);
     }
 
     public boolean hasPassword() {

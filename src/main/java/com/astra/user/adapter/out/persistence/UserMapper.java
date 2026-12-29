@@ -1,5 +1,6 @@
 package com.astra.user.adapter.out.persistence;
 
+import com.astra.user.domain.Plan;
 import com.astra.user.domain.Role;
 import com.astra.user.domain.User;
 import org.springframework.stereotype.Component;
@@ -10,11 +11,12 @@ class UserMapper {
     User toDomain(UserJpaEntity entity) {
         return User.withId(entity.getId(), entity.getName(), entity.getEmail(), entity.getPasswordHash(),
                 entity.getBio(), Role.valueOf(entity.getRole()), entity.getBannedAt(), entity.getTag(),
-                entity.getTermsAcceptedAt(), entity.getTermsVersion(), entity.getCreatedAt());
+                entity.getTermsAcceptedAt(), entity.getTermsVersion(), entity.getCreatedAt(), Plan.valueOf(entity.getPlan()));
     }
 
     void copy(User user, UserJpaEntity entity) {
         entity.setName(user.getName());
+        entity.setPlan(user.getPlan().name());
         entity.setPasswordHash(user.getPasswordHash());
         entity.setBio(user.getBio());
         entity.setRole(user.getRole().name());

@@ -10,6 +10,7 @@ import { LegalProvider } from "@/context/LegalContext"
 import { LoginPage } from "@/pages/LoginPage"
 
 const AdminRoute = lazy(() => import("@/components/AdminRoute").then((m) => ({ default: m.AdminRoute })))
+const ProRoute = lazy(() => import("@/components/ProRoute").then((m) => ({ default: m.ProRoute })))
 const ProtectedLayout = lazy(() =>
   import("@/components/ProtectedLayout").then((m) => ({ default: m.ProtectedLayout })),
 )
@@ -23,6 +24,7 @@ const CoursesPage = lazy(pageLoaders.courses)
 const DashboardPage = lazy(pageLoaders.dashboard)
 const FriendsPage = lazy(pageLoaders.friends)
 const GitHubInsightsPage = lazy(pageLoaders.github)
+const HabitsPage = lazy(pageLoaders.habits)
 const RankingPage = lazy(pageLoaders.ranking)
 const RoadmapDetailPage = lazy(() =>
   import("@/pages/RoadmapDetailPage").then((m) => ({ default: m.RoadmapDetailPage })),
@@ -78,6 +80,9 @@ function App() {
             <Route path="/chat/:friendId" element={<ChatPage />} />
             <Route path="/ranking" element={<RankingPage />} />
             <Route path="/github" element={<GitHubInsightsPage />} />
+            <Route element={<ProRoute />}>
+              <Route path="/habits" element={<HabitsPage />} />
+            </Route>
             <Route element={<AdminRoute />}>
               <Route path="/admin" element={<AdminPage />} />
             </Route>

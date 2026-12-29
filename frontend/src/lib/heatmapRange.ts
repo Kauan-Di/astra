@@ -1,4 +1,4 @@
-import { dayKey } from "./studyStats.ts"
+import { addDays, dayKey } from "./studyStats.ts"
 
 export const HEATMAP_PERIODS = ["30d", "6m", "12m", "year"] as const
 
@@ -11,12 +11,6 @@ export type HeatmapRange = {
   visibleLastKey: string
   summary: string
   countLabel: string
-}
-
-function addDays(date: Date, days: number) {
-  const result = new Date(date)
-  result.setDate(result.getDate() + days)
-  return result
 }
 
 const sundayOnOrBefore = (date: Date) => addDays(date, -date.getDay())

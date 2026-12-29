@@ -4,6 +4,7 @@ import {
   dashboardQuery,
   githubActivityQuery,
   githubInsightsQuery,
+  habitsQuery,
   heatmapQuery,
   queryClient,
   rankingQuery,
@@ -13,6 +14,7 @@ import {
 
 export const pageLoaders = {
   dashboard: () => import("@/pages/DashboardPage").then((m) => ({ default: m.DashboardPage })),
+  habits: () => import("@/pages/HabitsPage").then((m) => ({ default: m.HabitsPage })),
   sessions: () => import("@/pages/SessionsPage").then((m) => ({ default: m.SessionsPage })),
   courses: () => import("@/pages/CoursesPage").then((m) => ({ default: m.CoursesPage })),
   roadmaps: () => import("@/pages/RoadmapsPage").then((m) => ({ default: m.RoadmapsPage })),
@@ -51,6 +53,7 @@ const WARM_ROUTES: Record<string, WarmRoute> = {
     },
   },
   "/sessions": { load: pageLoaders.sessions, data: warmSessions },
+  "/habits": { load: pageLoaders.habits, data: () => warm(habitsQuery) },
   "/ranking": { load: pageLoaders.ranking, data: () => warm(rankingQuery("DAILY", "FRIENDS")) },
   "/github": {
     load: pageLoaders.github,

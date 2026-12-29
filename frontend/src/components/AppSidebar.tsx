@@ -139,7 +139,7 @@ export function AppSidebar() {
   const { totalUnread: totalDmUnread, totalGroupUnread } = useChat()
   const totalUnread = totalDmUnread + totalGroupUnread
   const { pathname } = useLocation()
-  const visibleGroups = navGroupsFor(user?.role)
+  const visibleGroups = navGroupsFor(user)
   const intent = useRouteIntent()
   const { isMobile, state } = useSidebar()
 
